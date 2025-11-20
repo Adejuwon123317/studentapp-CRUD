@@ -5,7 +5,7 @@ namespace StudentApp.Controllers
 {
     public class StudentsController : Controller
     {
-        private static List<Student> students = new List<Student>
+        private static List<Student> _students = new List<Student>
         {
             new Student
             {
@@ -36,10 +36,36 @@ namespace StudentApp.Controllers
                 Age = 20
             }
         };
-        //read (list)
-        public IActionResult Index()
+        //read(list)
+        public IActionResult Index(string searchTerm, int? minAge, int? maxAge)
         {
-            return View(students);
+            var students = _students.AsQueryable();
+
+            // Filter by search term (first or last name)
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.ToLower();
+                students = students.Where(s =>
+                    s.FirstName.ToLower().Contains(searchTerm) ||
+                    s.LastName.ToLower().Contains(searchTerm));
+            }
+
+            // Filter by age range
+            if (minAge.HasValue)
+            {
+                students = students.Where(s => s.Age >= minAge.Value);
+            }
+
+            if (maxAge.HasValue)
+            {
+                students = students.Where(s => s.Age <= maxAge.Value);
+            }
+
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.MinAge = minAge;
+            ViewBag.MaxAge = maxAge;
+
+            return View(students.ToList());
         }
         //create(get)
         public IActionResult Create()
@@ -54,14 +80,14 @@ namespace StudentApp.Controllers
             {
                 return View(student);
             }
-            student.Id = students.Max(x => x.Id)+ 1;
-            students.Add(student);
+            student.Id = _students.Max(x => x.Id)+ 1;
+            _students.Add(student);
             return RedirectToAction("Index");
         }
         //edit,update(get)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
         public IActionResult Edit(int id)
             {
-            var student = students.FirstOrDefault(x => x.Id == id);
+            var student = _students.FirstOrDefault(x => x.Id == id);
             if(student == null)
             {
                 return NotFound();
@@ -76,7 +102,7 @@ namespace StudentApp.Controllers
                 return View(updatedstudent);
             }
             //Look for student with this id
-            var student = students.FirstOrDefault(x => x.Id == updatedstudent.Id);
+            var student = _students.FirstOrDefault(x => x.Id == updatedstudent.Id);
             //if the student was not found return not found result
             if(student == null)
             {
@@ -87,6 +113,27 @@ namespace StudentApp.Controllers
             student.Age = updatedstudent.Age;
             return RedirectToAction("Index");
         }
+        public IActionResult Delete(int id)
+        {
+            var student = _students.FirstOrDefault(x => x.Id == id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            return View(student);
+        }
+        [HttpPost]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var student = _students.FirstOrDefault(x => x.Id == id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            _students.Remove(student);
+            return RedirectToAction("Index");
+        }
+
 
     }
 }

@@ -8,7 +8,7 @@ namespace StudentApp.Models
         [Display(Name ="First Name")]
         [Required,StringLength(50)]
         public string FirstName { get; set; }
-        [Display(Name = "Laxst Name")]
+        [Display(Name = "Last Name")]
         [Required, StringLength(50)]
         public string LastName { get; set; }
         [Required]
